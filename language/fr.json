@@ -1,0 +1,18 @@
+{
+  "semantics": [
+    {
+      "label": "Colonnes",
+      "field": {
+        "fields": [
+          {
+            "label": "Largeur",
+            "description": "Largeur de la colonne en pourcentage."
+          },
+          {
+            "label": "Colonne"
+          }
+        ]
+      }
+    }
+  ]
+}

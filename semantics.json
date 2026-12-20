@@ -23,7 +23,7 @@
           "label": "Column",
           "type": "library",
           "options": [
-            "H5P.RowColumn 1.3"
+            "H5P.RowColumnPapiJo 1.0"
           ]
         }
       ]

@@ -1,28 +1,29 @@
-.h5p-row-wrapper {
+/* Scope to this Row's own containers without increasing specificity. */
+:where(.h5p-row-papijo) > .h5p-row-wrapper {
   width: 100%;
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
 }
 
-.h5p-row-content {
+:where(.h5p-row-papijo > .h5p-row-wrapper) > .h5p-row-content {
   flex: 1;
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-.h5p-row-content.h5p-row-content-fixed-width {
+:where(.h5p-row-papijo > .h5p-row-wrapper) > .h5p-row-content.h5p-row-content-fixed-width {
   flex-grow: 0;
   flex-shrink: 0;
 }
 
 @media (max-width: 480px) {
-  .h5p-row-wrapper {
+  :where(.h5p-row-papijo) > .h5p-row-wrapper {
     flex-direction: column;
   }
 
-  .h5p-row-content {
+  :where(.h5p-row-papijo > .h5p-row-wrapper) > .h5p-row-content {
     width: 100% !important;
   }
 }

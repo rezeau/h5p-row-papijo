@@ -1,4 +1,4 @@
-H5P.Row = (function (EventDispatcher) {
+H5P.RowPapiJo = (function (EventDispatcher) {
   const ROW_WIDTH = 100;
   const MINIMUM_COLUMN_SIZE = 10;
 
@@ -53,15 +53,15 @@ H5P.Row = (function (EventDispatcher) {
   }
 
   /**
-   * Row Constructor
+   * RowPapiJo Constructor
    *
    * @class
    * @param {Object} params Describes task behavior
    * @param {number} rootId Content identifier
    * @param {Object} data User specific data to adapt behavior
    */
-  function Row(params, rootId, data) {
-    /** @alias H5P.Row# */
+  function RowPapiJo(params, rootId, data) {
+    /** @alias H5P.RowPapiJo# */
     const self = this;
 
     // We support events by extending this class
@@ -69,12 +69,14 @@ H5P.Row = (function (EventDispatcher) {
 
     // Add defaults
     params = params || {};
-    params.columns = params.columns || [];
+    params.columns = Array.isArray(params.columns) ? params.columns : [];
 
-    // Remove empty columns
+    // Skip columns without a selected library and usable parameters.
     params.columns = params.columns.filter(column => {
-      // Check if column is not null/undefined and has any properties
-      return column && Object.keys(column).length > 0;
+      const content = column && column.content;
+      return content && typeof content === 'object' &&
+        typeof content.library === 'string' && content.library.trim() !== '' &&
+        content.params && typeof content.params === 'object' && !Array.isArray(content.params);
     });
 
     params.columns = addMissingWidthsToColumns(params.columns);
@@ -109,7 +111,8 @@ H5P.Row = (function (EventDispatcher) {
           column.classList.add('h5p-row-content-fixed-width');
         }
 
-        const instance = H5P.newRunnable(columnData.content, rootId, undefined, true, grabContentData(i));
+        // Saved states use compact instance indexes, excluding skipped columns.
+        const instance = H5P.newRunnable(columnData.content, rootId, undefined, true, grabContentData(instances.length));
 
         // Bubble resize events received from column
         bubbleUp(instance, 'resize', self);
@@ -160,16 +163,17 @@ H5P.Row = (function (EventDispatcher) {
         .forEach(function (container) {
           instances[container.instanceIndex]
             .attach(H5P.jQuery(container.container));
+          container.hasAttached = true;
         });
 
       // Add to DOM
-      $container.addClass('h5p-row').html('').append(wrapper);
+      $container.addClass('h5p-row h5p-row-papijo').html('').append(wrapper);
     };
 
     /**
      * Get xAPI data from children
      *
-     * The contract function getXAPIData is not implemented here, as Row
+     * The contract function getXAPIData is not implemented here, as RowPapiJo
      * is only used as a subcontent, and special handling needs to occur to
      * prevent needless clutter in the final xAPI statement.
      *
@@ -268,9 +272,8 @@ H5P.Row = (function (EventDispatcher) {
     self.getCurrentState = function () {
       // Get previous state object or create new state object
       var state = (data.previousState ? data.previousState : {});
-      if (!state.instances) {
-        state.instances = [];
-      }
+      // Rebuild compact state slots so removed or stateless columns leave no stale state.
+      state.instances = new Array(instances.length);
 
       // Grab the current state for each instance
       for (var i = 0; i < instances.length; i++) {
@@ -305,8 +308,8 @@ H5P.Row = (function (EventDispatcher) {
     bubbleDown(self, 'resize', instances);
   }
 
-  Row.prototype = Object.create(EventDispatcher.prototype);
-  Row.prototype.constructor = Row;
+  RowPapiJo.prototype = Object.create(EventDispatcher.prototype);
+  RowPapiJo.prototype.constructor = RowPapiJo;
 
   /**
    * Makes it easy to bubble events from parent to children
@@ -349,5 +352,5 @@ H5P.Row = (function (EventDispatcher) {
     });
   }
 
-  return Row;
+  return RowPapiJo;
 })(H5P.EventDispatcher);
